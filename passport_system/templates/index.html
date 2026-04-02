@@ -1,0 +1,212 @@
+{% extends 'base.html' %}
+{% block title %}Passport Automation System – Home{% endblock %}
+{% block extra_css %}
+<style>
+/* ── HERO ───────────────────────────────────────────────── */
+.hero{
+  min-height:92vh;
+  display:flex;align-items:center;
+  position:relative;overflow:hidden;
+  padding:4rem 2rem;
+}
+.hero-bg{
+  position:absolute;inset:0;z-index:0;
+  background:
+    url("https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=1600&q=80") center/cover no-repeat;
+  filter:brightness(.22) saturate(.6);
+}
+.hero-overlay{
+  position:absolute;inset:0;z-index:1;
+  background:linear-gradient(120deg,rgba(10,22,40,.92) 40%,rgba(17,34,64,.5) 100%);
+}
+.hero-content{
+  position:relative;z-index:2;max-width:700px;
+}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:.5rem;
+  background:rgba(201,168,76,.12);border:1px solid rgba(201,168,76,.35);
+  color:var(--gold2);padding:.4rem 1rem;border-radius:50px;
+  font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+  margin-bottom:1.5rem;
+}
+.hero-title{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(2.5rem,6vw,4.2rem);
+  font-weight:900;line-height:1.1;
+  color:var(--cream);margin-bottom:1.2rem;
+}
+.hero-title span{color:var(--gold);}
+.hero-desc{
+  font-size:1.1rem;color:rgba(248,244,236,.7);
+  line-height:1.75;max-width:560px;margin-bottom:2.2rem;
+}
+.hero-cta{display:flex;gap:1rem;flex-wrap:wrap;}
+
+/* ── FLOATING PASSPORT CARD ─────────────────────────────── */
+.passport-card-float{
+  position:absolute;right:6%;top:50%;transform:translateY(-50%);
+  z-index:2;width:280px;
+  background:linear-gradient(145deg,#1a3a6e,#0d2246);
+  border:1px solid rgba(201,168,76,.3);
+  border-radius:16px;padding:1.8rem;
+  box-shadow:0 30px 80px rgba(0,0,0,.5),inset 0 1px 0 rgba(201,168,76,.2);
+  animation:floatAnim 4s ease-in-out infinite;
+}
+@keyframes floatAnim{0%,100%{transform:translateY(-50%) translateY(-8px);}50%{transform:translateY(-50%) translateY(8px);}}
+.pcf-header{
+  font-family:'Playfair Display',serif;color:var(--gold);
+  font-size:1rem;font-weight:700;letter-spacing:.1em;text-align:center;
+  text-transform:uppercase;border-bottom:1px solid rgba(201,168,76,.2);
+  padding-bottom:.8rem;margin-bottom:1rem;
+}
+.pcf-row{display:flex;justify-content:space-between;margin-bottom:.5rem;}
+.pcf-label{font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;}
+.pcf-value{font-size:.82rem;color:var(--cream);font-weight:500;}
+.pcf-seal{
+  width:60px;height:60px;border-radius:50%;
+  border:2px solid rgba(201,168,76,.4);
+  background:radial-gradient(circle,rgba(201,168,76,.15),transparent);
+  display:flex;align-items:center;justify-content:center;
+  margin:1rem auto 0;color:var(--gold);font-size:1.5rem;
+}
+
+/* ── STATS BAR ──────────────────────────────────────────── */
+.stats-bar{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  border-top:1px solid rgba(201,168,76,.15);
+  border-bottom:1px solid rgba(201,168,76,.15);
+  background:rgba(17,34,64,.6);
+}
+.stats-bar-item{
+  padding:1.6rem 1rem;text-align:center;
+  border-right:1px solid rgba(201,168,76,.1);
+}
+.stats-bar-item:last-child{border-right:none;}
+.sbi-num{font-family:'Playfair Display',serif;font-size:2rem;font-weight:900;color:var(--gold);}
+.sbi-label{font-size:.78rem;color:var(--muted);margin-top:.2rem;}
+
+/* ── STEPS ──────────────────────────────────────────────── */
+.steps{padding:5rem 2rem;}
+.steps-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1.5rem;margin-top:3rem;}
+.step-card{
+  background:rgba(17,34,64,.75);
+  border:1px solid rgba(201,168,76,.15);
+  border-radius:var(--radius);padding:2rem;
+  text-align:center;position:relative;overflow:hidden;
+  transition:.3s;
+}
+.step-card:hover{border-color:rgba(201,168,76,.5);transform:translateY(-5px);}
+.step-num{
+  font-family:'Playfair Display',serif;
+  font-size:3.5rem;font-weight:900;
+  color:rgba(201,168,76,.12);
+  position:absolute;top:.5rem;right:1rem;line-height:1;
+}
+.step-icon{
+  width:56px;height:56px;border-radius:14px;
+  background:linear-gradient(135deg,rgba(201,168,76,.2),rgba(201,168,76,.05));
+  border:1px solid rgba(201,168,76,.3);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.4rem;color:var(--gold);margin:0 auto 1.2rem;
+}
+.step-title{font-family:'Playfair Display',serif;font-size:1.05rem;font-weight:700;color:var(--cream);margin-bottom:.5rem;}
+.step-desc{font-size:.85rem;color:var(--muted);line-height:1.6;}
+
+/* ── MARQUEE ─────────────────────────────────────────────── */
+.marquee-wrap{
+  background:linear-gradient(90deg,var(--gold),var(--gold2),var(--gold));
+  padding:.55rem 0;overflow:hidden;
+}
+.marquee-inner{display:flex;gap:3rem;animation:marquee 20s linear infinite;white-space:nowrap;}
+.marquee-inner span{color:var(--navy);font-weight:700;font-size:.85rem;letter-spacing:.08em;}
+.marquee-inner i{margin-right:.4rem;}
+@keyframes marquee{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+
+@media(max-width:900px){
+  .passport-card-float{display:none;}
+  .stats-bar{grid-template-columns:1fr 1fr;}
+}
+@media(max-width:480px){.stats-bar{grid-template-columns:1fr;}}
+</style>
+{% endblock %}
+{% block content %}
+
+<!-- Marquee -->
+<div class="marquee-wrap">
+  <div class="marquee-inner">
+    {% for _ in range(6) %}
+    <span><i class="fas fa-star"></i>FAST PROCESSING</span>
+    <span><i class="fas fa-shield-halved"></i>SECURE SYSTEM</span>
+    <span><i class="fas fa-passport"></i>DIGITAL PASSPORT SERVICE</span>
+    <span><i class="fas fa-check-circle"></i>PAPERLESS APPLICATIONS</span>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-content fade-up">
+    <div class="hero-badge"><i class="fas fa-globe"></i>Official Government Portal</div>
+    <h1 class="hero-title">
+      Your Gateway to<br/>
+      <span>Global Travel</span><br/>
+      Starts Here
+    </h1>
+    <p class="hero-desc">
+      Apply for your passport online with ease. Upload documents, track your
+      application in real‑time, and receive updates — all from the comfort of your home.
+    </p>
+    <div class="hero-cta">
+      {% if session.get('role') == 'user' %}
+        <a href="{{ url_for('apply') }}" class="btn btn-gold"><i class="fas fa-file-circle-plus"></i>Apply Now</a>
+        <a href="{{ url_for('user_dashboard') }}" class="btn btn-outline"><i class="fas fa-gauge"></i>My Dashboard</a>
+      {% else %}
+        <a href="{{ url_for('register') }}" class="btn btn-gold"><i class="fas fa-user-plus"></i>Get Started</a>
+        <a href="{{ url_for('track') }}" class="btn btn-outline"><i class="fas fa-magnifying-glass"></i>Track Application</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Floating passport card -->
+  <div class="passport-card-float fade-up delay-2">
+    <div class="pcf-header"><i class="fas fa-passport"></i> &nbsp;Passport</div>
+    <div class="pcf-row"><div><div class="pcf-label">Surname</div><div class="pcf-value">APPLICANT</div></div></div>
+    <div class="pcf-row"><div><div class="pcf-label">Given Names</div><div class="pcf-value">JOHN DOE</div></div></div>
+    <div class="pcf-row">
+      <div><div class="pcf-label">Nationality</div><div class="pcf-value">INDIAN</div></div>
+      <div><div class="pcf-label">Sex</div><div class="pcf-value">M</div></div>
+    </div>
+    <div class="pcf-row">
+      <div><div class="pcf-label">Date of Birth</div><div class="pcf-value">01 JAN 1990</div></div>
+      <div><div class="pcf-label">Expiry</div><div class="pcf-value">01 JAN 2034</div></div>
+    </div>
+    <div class="pcf-seal"><i class="fas fa-star"></i></div>
+  </div>
+</section>
+
+<!-- Stats Bar -->
+<div class="stats-bar">
+  <div class="stats-bar-item"><div class="sbi-num">10K+</div><div class="sbi-label">Applications Processed</div></div>
+  <div class="stats-bar-item"><div class="sbi-num">48h</div><div class="sbi-label">Avg. Processing Time</div></div>
+  <div class="stats-bar-item"><div class="sbi-num">99%</div><div class="sbi-label">Satisfaction Rate</div></div>
+  <div class="stats-bar-item"><div class="sbi-num">24/7</div><div class="sbi-label">Online Support</div></div>
+</div>
+
+<!-- Steps -->
+<section class="steps">
+  <div style="text-align:center;">
+    <p class="text-gold" style="font-size:.82rem;letter-spacing:.12em;text-transform:uppercase;font-weight:600;">How It Works</p>
+    <h2 class="section-title" style="margin-top:.4rem;">Simple 4-Step Process</h2>
+    <p class="section-sub">From registration to approval, we make it seamless.</p>
+  </div>
+  <div class="steps-grid">
+    <div class="step-card fade-up"><div class="step-num">01</div><div class="step-icon"><i class="fas fa-user-plus"></i></div><div class="step-title">Create Account</div><div class="step-desc">Register with your email and basic details to get started.</div></div>
+    <div class="step-card fade-up delay-1"><div class="step-num">02</div><div class="step-icon"><i class="fas fa-file-alt"></i></div><div class="step-title">Fill Application</div><div class="step-desc">Complete the online form with personal and travel information.</div></div>
+    <div class="step-card fade-up delay-2"><div class="step-num">03</div><div class="step-icon"><i class="fas fa-cloud-upload-alt"></i></div><div class="step-title">Upload Documents</div><div class="step-desc">Submit your photo, ID proof, and birth certificate securely.</div></div>
+    <div class="step-card fade-up delay-3"><div class="step-num">04</div><div class="step-icon"><i class="fas fa-check-double"></i></div><div class="step-title">Get Approved</div><div class="step-desc">Track your application and receive real-time status updates.</div></div>
+  </div>
+</section>
+
+{% endblock %}

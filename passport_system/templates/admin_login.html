@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}Admin Login – PassportGov{% endblock %}
+{% block extra_css %}
+<style>
+.auth-wrap{min-height:88vh;display:flex;align-items:center;justify-content:center;padding:2rem;}
+.auth-card{width:100%;max-width:420px;padding:2.8rem;border-radius:20px;
+  border-color:rgba(192,57,43,.3)!important;}
+.auth-logo i{font-size:3rem;color:#e74c3c;}
+.auth-title{font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:700;color:var(--cream);margin-top:.5rem;}
+.auth-sub{font-size:.85rem;color:var(--muted);}
+.auth-badge{
+  display:inline-flex;gap:.4rem;align-items:center;
+  background:rgba(192,57,43,.12);border:1px solid rgba(192,57,43,.3);
+  color:#e74c3c;padding:.3rem .8rem;border-radius:50px;
+  font-size:.75rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+  margin-bottom:1rem;
+}
+</style>
+{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <div class="card auth-card fade-up" style="text-align:center;">
+    <div class="auth-badge"><i class="fas fa-shield-halved"></i> Admin Access Only</div>
+    <i class="fas fa-user-shield" style="font-size:3rem;color:#e74c3c;"></i>
+    <div class="auth-title">Admin Login</div>
+    <div class="auth-sub" style="margin-bottom:1.5rem;">Restricted access for administrators</div>
+    <hr class="gold-divider"/>
+    <form method="POST" style="text-align:left;">
+      <div class="form-group">
+        <label><i class="fas fa-user-tie"></i> Username</label>
+        <input type="text" name="username" placeholder="admin" required/>
+      </div>
+      <div class="form-group">
+        <label><i class="fas fa-key"></i> Password</label>
+        <input type="password" name="password" placeholder="••••••••" required/>
+      </div>
+      <button type="submit" class="btn" style="width:100%;justify-content:center;background:linear-gradient(135deg,#c0392b,#e74c3c);color:#fff;">
+        <i class="fas fa-arrow-right-to-bracket"></i> Admin Sign In
+      </button>
+    </form>
+    <div style="margin-top:1rem;font-size:.82rem;"><a href="{{ url_for('user_login') }}" style="color:var(--muted);text-decoration:none;"><i class="fas fa-arrow-left"></i> Back to User Login</a></div>
+  </div>
+</div>
+{% endblock %}

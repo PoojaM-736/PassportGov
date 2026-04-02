@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+{% block title %}Track Application – PassportGov{% endblock %}
+{% block extra_css %}
+<style>
+.track-wrap{max-width:700px;margin:0 auto;padding:3rem 2rem;}
+.search-card{padding:2.5rem;border-radius:20px;text-align:center;}
+.search-input-wrap{display:flex;gap:.8rem;margin-top:1.5rem;}
+.result-card{margin-top:2rem;padding:2rem;border-radius:var(--radius);}
+.status-timeline{margin-top:1.5rem;}
+.timeline-step{display:flex;gap:1rem;align-items:flex-start;margin-bottom:1rem;}
+.ts-dot{
+  width:34px;height:34px;border-radius:50%;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;font-size:.9rem;margin-top:.1rem;
+}
+.ts-dot.done{background:rgba(39,174,96,.2);border:2px solid #27ae60;color:#27ae60;}
+.ts-dot.active{background:rgba(201,168,76,.2);border:2px solid var(--gold);color:var(--gold);}
+.ts-dot.wait{background:rgba(255,255,255,.05);border:2px solid rgba(255,255,255,.1);color:var(--muted);}
+.ts-content .ts-title{font-weight:600;font-size:.9rem;color:var(--cream);}
+.ts-content .ts-sub{font-size:.8rem;color:var(--muted);margin-top:.1rem;}
+.detail-row{display:flex;justify-content:space-between;padding:.6rem 0;border-bottom:1px solid rgba(255,255,255,.05);}
+.detail-row:last-child{border-bottom:none;}
+.detail-label{font-size:.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;}
+.detail-value{font-size:.88rem;color:var(--cream);font-weight:500;}
+</style>
+{% endblock %}
+{% block content %}
+<div class="track-wrap">
+  <div class="text-center fade-up mb-3">
+    <p class="text-gold" style="font-size:.82rem;letter-spacing:.12em;text-transform:uppercase;font-weight:600;">Real-Time Updates</p>
+    <h1 class="section-title mt-1">Track Your Application</h1>
+    <p class="section-sub">Enter your Application ID to check the current status.</p>
+  </div>
+
+  <div class="card search-card fade-up delay-1">
+    <i class="fas fa-magnifying-glass" style="font-size:2.5rem;color:var(--gold);"></i>
+    <p style="color:var(--muted);margin-top:.5rem;font-size:.9rem;">Your Application ID was sent upon submission</p>
+    <form method="POST">
+      <div class="search-input-wrap">
+        <input type="text" name="app_id" placeholder="e.g. PAS1A2B3C4D" required
+               style="text-transform:uppercase;letter-spacing:.1em;font-size:1rem;"/>
+        <button type="submit" class="btn btn-gold" style="white-space:nowrap;">
+          <i class="fas fa-search"></i> Search
+        </button>
+      </div>
+    </form>
+  </div>
+
+  {% if result %}
+  <div class="card result-card fade-up">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
+      <div>
+        <div style="font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:700;color:var(--cream);">
+          {{ result.full_name }}
+        </div>
+        <code style="font-size:.8rem;color:var(--gold2);">{{ result.app_id }}</code>
+      </div>
+      <div>
+        {% if result.status == 'Approved' %}<span class="badge badge-approved" style="font-size:.9rem;"><i class="fas fa-circle-check"></i>{{ result.status }}</span>
+        {% elif result.status == 'Rejected' %}<span class="badge badge-rejected" style="font-size:.9rem;"><i class="fas fa-circle-xmark"></i>{{ result.status }}</span>
+        {% elif result.status == 'Under Review' %}<span class="badge badge-review" style="font-size:.9rem;"><i class="fas fa-clock"></i>{{ result.status }}</span>
+        {% else %}<span class="badge badge-pending" style="font-size:.9rem;"><i class="fas fa-hourglass-half"></i>{{ result.status }}</span>
+        {% endif %}
+      </div>
+    </div>
+    <hr class="gold-divider"/>
+
+    <!-- Details -->
+    <div class="detail-row"><span class="detail-label">Passport Type</span><span class="detail-value">{{ result.passport_type }}</span></div>
+    <div class="detail-row"><span class="detail-label">Nationality</span><span class="detail-value">{{ result.nationality }}</span></div>
+    <div class="detail-row"><span class="detail-label">Date of Birth</span><span class="detail-value">{{ result.dob }}</span></div>
+    <div class="detail-row"><span class="detail-label">Submitted</span><span class="detail-value">{{ result.created_at.strftime('%d %b %Y') }}</span></div>
+    {% if result.remarks %}
+    <div class="detail-row"><span class="detail-label">Admin Remarks</span><span class="detail-value" style="color:{% if result.status=='Rejected' %}#e74c3c{% else %}#27ae60{% endif %};">{{ result.remarks }}</span></div>
+    {% endif %}
+
+    <!-- Timeline -->
+    <div class="status-timeline mt-3">
+      {% set stages = ['Submitted','Pending','Under Review','Approved'] %}
+      {% set stage_map = {'Pending':1,'Under Review':2,'Approved':3,'Rejected':3} %}
+      {% set cur = stage_map.get(result.status, 0) %}
+
+      <div class="timeline-step">
+        <div class="ts-dot done"><i class="fas fa-check"></i></div>
+        <div class="ts-content"><div class="ts-title">Application Submitted</div><div class="ts-sub">{{ result.created_at.strftime('%d %b %Y') }}</div></div>
+      </div>
+      <div class="timeline-step">
+        <div class="ts-dot {% if cur >= 1 %}done{% else %}wait{% endif %}"><i class="fas fa-{% if cur >= 1 %}check{% else %}ellipsis{% endif %}"></i></div>
+        <div class="ts-content"><div class="ts-title">Under Initial Review</div><div class="ts-sub">Documents being verified</div></div>
+      </div>
+      <div class="timeline-step">
+        <div class="ts-dot {% if cur >= 2 %}done{% elif cur == 1 %}active{% else %}wait{% endif %}">
+          <i class="fas fa-{% if cur >= 2 %}check{% elif cur == 1 %}clock{% else %}ellipsis{% endif %}"></i>
+        </div>
+        <div class="ts-content"><div class="ts-title">Processing</div><div class="ts-sub">Background verification in progress</div></div>
+      </div>
+      <div class="timeline-step">
+        <div class="ts-dot {% if result.status == 'Approved' %}done{% elif result.status == 'Rejected' %}ts-dot" style="background:rgba(192,57,43,.2);border-color:#e74c3c;color:#e74c3c{% else %}wait{% endif %}">
+          <i class="fas fa-{% if result.status == 'Approved' %}check{% elif result.status == 'Rejected' %}xmark{% else %}ellipsis{% endif %}"></i>
+        </div>
+        <div class="ts-content">
+          <div class="ts-title">Final Decision</div>
+          <div class="ts-sub">{% if result.status in ['Approved','Rejected'] %}{{ result.status }} – {{ result.updated_at.strftime('%d %b %Y') if result.updated_at else '' }}{% else %}Awaiting admin review{% endif %}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

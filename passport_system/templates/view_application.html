@@ -1,0 +1,154 @@
+{% extends 'base.html' %}
+{% block title %}Application {{ appl.app_id }} – Admin{% endblock %}
+{% block extra_css %}
+<style>
+.view-wrap{max-width:900px;margin:0 auto;padding:2.5rem 2rem;}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;}
+.detail-block{
+  background:rgba(255,255,255,.03);border:1px solid rgba(201,168,76,.1);
+  border-radius:10px;padding:1.2rem;
+}
+.dl{font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-bottom:.2rem;}
+.dv{font-size:.92rem;color:var(--cream);font-weight:500;}
+.doc-img{
+  width:100%;max-height:200px;object-fit:cover;
+  border-radius:10px;border:1px solid rgba(201,168,76,.15);
+}
+.decision-card{
+  background:linear-gradient(120deg,rgba(17,34,64,.9),rgba(10,22,40,.7));
+  border:1px solid rgba(201,168,76,.25);
+  border-radius:var(--radius);padding:2rem;margin-top:2rem;
+}
+.radio-group{display:flex;gap:1rem;flex-wrap:wrap;margin:.8rem 0 1.2rem;}
+.radio-opt{
+  flex:1;min-width:140px;
+  border:1px solid rgba(255,255,255,.1);border-radius:10px;
+  padding:1rem;cursor:pointer;transition:.2s;text-align:center;
+}
+.radio-opt input{display:none;}
+.radio-opt:has(input:checked){border-color:var(--gold);background:rgba(201,168,76,.1);}
+.radio-opt.approve:has(input:checked){border-color:#27ae60;background:rgba(39,174,96,.1);}
+.radio-opt.reject:has(input:checked){border-color:#e74c3c;background:rgba(192,57,43,.1);}
+.radio-opt i{font-size:1.4rem;margin-bottom:.4rem;}
+.radio-opt .ro-label{font-size:.82rem;font-weight:600;}
+@media(max-width:600px){.detail-grid{grid-template-columns:1fr;}}
+</style>
+{% endblock %}
+{% block content %}
+<div class="view-wrap">
+  <div class="fade-up" style="display:flex;align-items:center;gap:1rem;margin-bottom:2rem;">
+    <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline btn-sm"><i class="fas fa-arrow-left"></i> Back</a>
+    <div>
+      <h1 class="section-title" style="font-size:1.4rem;">Application Details</h1>
+      <code style="color:var(--gold2);font-size:.85rem;">{{ appl.app_id }}</code>
+    </div>
+    <div style="margin-left:auto;">
+      {% if appl.status == 'Approved' %}<span class="badge badge-approved" style="font-size:.9rem;"><i class="fas fa-circle-check"></i>{{ appl.status }}</span>
+      {% elif appl.status == 'Rejected' %}<span class="badge badge-rejected" style="font-size:.9rem;"><i class="fas fa-circle-xmark"></i>{{ appl.status }}</span>
+      {% elif appl.status == 'Under Review' %}<span class="badge badge-review" style="font-size:.9rem;"><i class="fas fa-clock"></i>{{ appl.status }}</span>
+      {% else %}<span class="badge badge-pending" style="font-size:.9rem;"><i class="fas fa-hourglass-half"></i>{{ appl.status }}</span>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Applicant Info -->
+  <div class="card fade-up delay-1" style="padding:2rem;margin-bottom:1.5rem;">
+    <div class="section-heading" style="display:flex;align-items:center;gap:.5rem;color:var(--gold);font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;margin-bottom:1.2rem;">
+      <i class="fas fa-user-circle"></i> Personal Information
+    </div>
+    <div class="detail-grid">
+      <div class="detail-block"><div class="dl">Full Name</div><div class="dv">{{ appl.full_name }}</div></div>
+      <div class="detail-block"><div class="dl">Date of Birth</div><div class="dv">{{ appl.dob }}</div></div>
+      <div class="detail-block"><div class="dl">Gender</div><div class="dv">{{ appl.gender }}</div></div>
+      <div class="detail-block"><div class="dl">Nationality</div><div class="dv">{{ appl.nationality }}</div></div>
+      <div class="detail-block" style="grid-column:span 2"><div class="dl">Address</div><div class="dv">{{ appl.address }}</div></div>
+      <div class="detail-block"><div class="dl">Passport Type</div><div class="dv">{{ appl.passport_type }}</div></div>
+      <div class="detail-block"><div class="dl">Emergency Contact</div><div class="dv">{{ appl.emergency_contact or '–' }}</div></div>
+    </div>
+
+    <hr class="gold-divider"/>
+    <div class="section-heading" style="color:var(--gold);font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;margin-bottom:1.2rem;">
+      <i class="fas fa-user-tie"></i> User Account
+    </div>
+    <div class="detail-grid">
+      <div class="detail-block"><div class="dl">Registered Name</div><div class="dv">{{ appl.uname }}</div></div>
+      <div class="detail-block"><div class="dl">Email</div><div class="dv">{{ appl.email }}</div></div>
+      <div class="detail-block"><div class="dl">Phone</div><div class="dv">{{ appl.phone }}</div></div>
+      <div class="detail-block"><div class="dl">Submitted On</div><div class="dv">{{ appl.created_at.strftime('%d %b %Y, %I:%M %p') }}</div></div>
+    </div>
+  </div>
+
+  <!-- Documents -->
+  <div class="card fade-up delay-2" style="padding:2rem;margin-bottom:1.5rem;">
+    <div style="font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;color:var(--gold);margin-bottom:1.2rem;"><i class="fas fa-folder-open"></i> Uploaded Documents</div>
+    <div class="grid-3">
+      <div>
+        <div class="dl" style="margin-bottom:.5rem;">Passport Photo</div>
+        {% if appl.photo %}
+          <img src="{{ url_for('static',filename='uploads/'+appl.photo) }}" class="doc-img" alt="Photo"/>
+          <a href="{{ url_for('static',filename='uploads/'+appl.photo) }}" target="_blank" class="btn btn-outline btn-sm mt-1"><i class="fas fa-external-link-alt"></i> Open</a>
+        {% else %}<div style="color:var(--muted);font-size:.85rem;">Not uploaded</div>{% endif %}
+      </div>
+      <div>
+        <div class="dl" style="margin-bottom:.5rem;">ID Proof</div>
+        {% if appl.id_proof %}
+          {% if appl.id_proof.endswith('.pdf') %}
+            <div style="background:rgba(201,168,76,.08);border-radius:10px;padding:2rem;text-align:center;border:1px solid rgba(201,168,76,.15);"><i class="fas fa-file-pdf" style="font-size:2.5rem;color:var(--gold);"></i><br/><span style="font-size:.8rem;color:var(--muted);">PDF Document</span></div>
+          {% else %}
+            <img src="{{ url_for('static',filename='uploads/'+appl.id_proof) }}" class="doc-img" alt="ID Proof"/>
+          {% endif %}
+          <a href="{{ url_for('static',filename='uploads/'+appl.id_proof) }}" target="_blank" class="btn btn-outline btn-sm mt-1"><i class="fas fa-external-link-alt"></i> Open</a>
+        {% else %}<div style="color:var(--muted);font-size:.85rem;">Not uploaded</div>{% endif %}
+      </div>
+      <div>
+        <div class="dl" style="margin-bottom:.5rem;">Birth Certificate</div>
+        {% if appl.dob_cert %}
+          {% if appl.dob_cert.endswith('.pdf') %}
+            <div style="background:rgba(201,168,76,.08);border-radius:10px;padding:2rem;text-align:center;border:1px solid rgba(201,168,76,.15);"><i class="fas fa-file-pdf" style="font-size:2.5rem;color:var(--gold);"></i><br/><span style="font-size:.8rem;color:var(--muted);">PDF Document</span></div>
+          {% else %}
+            <img src="{{ url_for('static',filename='uploads/'+appl.dob_cert) }}" class="doc-img" alt="Birth Cert"/>
+          {% endif %}
+          <a href="{{ url_for('static',filename='uploads/'+appl.dob_cert) }}" target="_blank" class="btn btn-outline btn-sm mt-1"><i class="fas fa-external-link-alt"></i> Open</a>
+        {% else %}<div style="color:var(--muted);font-size:.85rem;">Not uploaded</div>{% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Decision Panel -->
+  <div class="decision-card fade-up delay-3">
+    <div style="font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;color:var(--cream);margin-bottom:.3rem;">
+      <i class="fas fa-gavel" style="color:var(--gold);"></i> Admin Decision
+    </div>
+    <p style="font-size:.85rem;color:var(--muted);margin-bottom:1.2rem;">Update the application status and add optional remarks for the applicant.</p>
+    <form method="POST" action="{{ url_for('update_status', aid=appl.id) }}">
+      <div class="radio-group">
+        <label class="radio-opt">
+          <input type="radio" name="status" value="Under Review" {% if appl.status=='Under Review' %}checked{% endif %}>
+          <i class="fas fa-clock" style="color:#3498db;"></i>
+          <div class="ro-label" style="color:#3498db;">Under Review</div>
+        </label>
+        <label class="radio-opt approve">
+          <input type="radio" name="status" value="Approved" {% if appl.status=='Approved' %}checked{% endif %}>
+          <i class="fas fa-check-circle" style="color:#27ae60;"></i>
+          <div class="ro-label" style="color:#27ae60;">Approve</div>
+        </label>
+        <label class="radio-opt reject">
+          <input type="radio" name="status" value="Rejected" {% if appl.status=='Rejected' %}checked{% endif %}>
+          <i class="fas fa-times-circle" style="color:#e74c3c;"></i>
+          <div class="ro-label" style="color:#e74c3c;">Reject</div>
+        </label>
+        <label class="radio-opt">
+          <input type="radio" name="status" value="Pending" {% if appl.status=='Pending' %}checked{% endif %}>
+          <i class="fas fa-hourglass-half" style="color:#f1c40f;"></i>
+          <div class="ro-label" style="color:#f1c40f;">Pending</div>
+        </label>
+      </div>
+      <div class="form-group">
+        <label>Remarks / Notes for Applicant</label>
+        <textarea name="remarks" placeholder="Optional message visible to the applicant…" rows="3">{{ appl.remarks or '' }}</textarea>
+      </div>
+      <button type="submit" class="btn btn-gold"><i class="fas fa-save"></i> Save Decision</button>
+    </form>
+  </div>
+</div>
+{% endblock %}
